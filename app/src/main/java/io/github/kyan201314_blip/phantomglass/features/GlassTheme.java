@@ -1,4 +1,4 @@
-package com.dsh.wechatglass.features;
+package io.github.kyan201314_blip.phantomglass.features;
 
 import android.app.Activity;
 import android.content.res.Configuration;
@@ -9,8 +9,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 
-import com.dsh.wechatglass.Config;
-import com.dsh.wechatglass.MainHook;
+import io.github.kyan201314_blip.phantomglass.Config;
+import io.github.kyan201314_blip.phantomglass.MainHook;
 
 import java.lang.reflect.Method;
 

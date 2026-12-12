@@ -1,13 +1,13 @@
-package com.dsh.wechatglass;
+package io.github.kyan201314_blip.phantomglass;
 
 import android.app.Application;
 import android.content.Context;
 
-import com.dsh.wechatglass.features.AntiRecall;
-import com.dsh.wechatglass.features.Extras;
-import com.dsh.wechatglass.features.GlassTheme;
-import com.dsh.wechatglass.features.Privacy;
-import com.dsh.wechatglass.features.ScanUnlock;
+import io.github.kyan201314_blip.phantomglass.features.AntiRecall;
+import io.github.kyan201314_blip.phantomglass.features.Extras;
+import io.github.kyan201314_blip.phantomglass.features.GlassTheme;
+import io.github.kyan201314_blip.phantomglass.features.Privacy;
+import io.github.kyan201314_blip.phantomglass.features.ScanUnlock;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.IXposedHookZygoteInit;

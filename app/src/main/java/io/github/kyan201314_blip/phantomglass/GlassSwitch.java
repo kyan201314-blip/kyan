@@ -1,4 +1,4 @@
-package com.dsh.wechatglass;
+package io.github.kyan201314_blip.phantomglass;
 
 import android.content.Context;
 import android.graphics.Canvas;

@@ -1,4 +1,4 @@
-package com.dsh.wechatglass;
+package io.github.kyan201314_blip.phantomglass;
 
 import android.content.SharedPreferences;
 
@@ -112,7 +112,7 @@ public final class Config {
         if (prefs == null) {
             synchronized (Config.class) {
                 if (prefs == null) {
-                    XSharedPreferences x = new XSharedPreferences("com.dsh.wechatglass", PREFS);
+                    XSharedPreferences x = new XSharedPreferences("io.github.kyan201314_blip.phantomglass", PREFS);
                     x.makeWorldReadable();
                     prefs = x;
                 }

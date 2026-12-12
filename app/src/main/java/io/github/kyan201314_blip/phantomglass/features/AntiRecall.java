@@ -1,7 +1,7 @@
-package com.dsh.wechatglass.features;
+package io.github.kyan201314_blip.phantomglass.features;
 
-import com.dsh.wechatglass.Config;
-import com.dsh.wechatglass.MainHook;
+import io.github.kyan201314_blip.phantomglass.Config;
+import io.github.kyan201314_blip.phantomglass.MainHook;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
