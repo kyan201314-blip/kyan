@@ -1,0 +1,18 @@
+# 构建产物
+build/
+app/build/
+.gradle/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 签名文件（不要提交）
+*.jks
+*.keystore
+
+# 系统
+.DS_Store
+Thumbs.db

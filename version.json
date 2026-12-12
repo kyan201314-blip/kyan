@@ -1,0 +1,7 @@
+{
+  "versionCode": 4,
+  "versionName": "1.2.1",
+  "changelog": "1.2.1 更新\n\n· 修复 Android 11+ 安装失败（resources.arsc 未压缩对齐）\n· 修复低版本系统兼容提示\n· 修复帧率偏低问题\n· 修复统计数字卡在 12 不刷新\n· 修复导航点击无响应\n· 保留 12 项功能：防撤回、扫码解锁、玻璃主题、隐私保护等",
+  "apkUrl": "https://github.com/kyan201314-blip/kyan/raw/main/%E5%B9%BB%E7%92%83-1.2.1.apk",
+  "force": false
+}
