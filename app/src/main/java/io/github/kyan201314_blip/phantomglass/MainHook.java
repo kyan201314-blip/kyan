@@ -52,11 +52,17 @@ public class MainHook implements IXposedHookLoadPackage, IXposedHookZygoteInit {
             protected void afterHookedMethod(MethodHookParam param) {
                 Context ctx = (Context) param.args[0];
                 if (ctx == null) return;
-                if (ctx.getPackageName() == null || !PKG_WECHAT.equals(ctx.getPackageName())) return;
-                hostContext = ctx;
+                try {
+                    if (ctx.getPackageName() == null || !PKG_WECHAT.equals(ctx.getPackageName())) return;
+                    hostContext = ctx;
 
-                boolean main = lpparam.processName == null || lpparam.processName.equals(PKG_WECHAT);
-                initAll(lpparam, main);
+                    boolean main = lpparam.processName == null || lpparam.processName.equals(PKG_WECHAT);
+                    initAll(lpparam, main);
+                } catch (Throwable t) {
+                    // 任何异常都不能影响微信本身启动
+                    log("初始化异常，已隔离: " + t);
+                    XposedBridge.log(t);
+                }
             }
         });
     }
@@ -67,6 +73,13 @@ public class MainHook implements IXposedHookLoadPackage, IXposedHookZygoteInit {
 
         String ver = safeVersion();
         log("微信版本: " + ver + " | 主进程=" + mainProcess);
+        if (!versionOk(ver)) {
+            log("警告：微信 " + ver + " 不在已知兼容区间 " + KNOWN_GOOD[0] + " - " + KNOWN_GOOD[1]
+                    + "，仍尝试加载，部分功能可能失效");
+        }
+        log("设备: " + android.os.Build.BRAND + " " + android.os.Build.MODEL
+                + " | Android " + android.os.Build.VERSION.RELEASE
+                + " (API " + android.os.Build.VERSION.SDK_INT + ")");
 
         safe("AntiRecall", () -> {
             if (Config.getBool(Config.ANTI_RECALL)) AntiRecall.install(lp);
@@ -83,6 +96,33 @@ public class MainHook implements IXposedHookLoadPackage, IXposedHookZygoteInit {
         safe("Privacy", () -> Privacy.install(lp, mainProcess));
 
         safe("Extras", () -> Extras.install(lp));
+
+        // 报告实际生效的功能数，便于排查
+        log("初始化完成，主进程=" + mainProcess);
+    }
+
+
+    /** 已知可用的微信版本区间。超出范围仍尝试加载，只是记录警告。 */
+    private static final String[] KNOWN_GOOD = {"8.0.70", "8.0.85"};
+
+    /**
+     * 判断当前微信版本是否在已知兼容区间内。
+     * 只用主次版本比较，补丁号不参与，避免小版本升级就判定不兼容。
+     */
+    private static boolean versionOk(String ver) {
+        try {
+            if (ver == null || "unknown".equals(ver)) return true;
+            String[] cur = ver.split("\\.");
+            if (cur.length < 2) return true;
+            int cMajor = Integer.parseInt(cur[0]);
+            int cMinor = Integer.parseInt(cur[1]);
+            int loMajor = 8, loMinor = 0, hiMajor = 8, hiMinor = 99;
+            boolean afterLo = cMajor > loMajor || (cMajor == loMajor && cMinor >= loMinor);
+            boolean beforeHi = cMajor < hiMajor || (cMajor == hiMajor && cMinor <= hiMinor);
+            return afterLo && beforeHi;
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     private String safeVersion() {

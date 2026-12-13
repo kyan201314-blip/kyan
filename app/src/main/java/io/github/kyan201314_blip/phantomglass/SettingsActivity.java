@@ -44,6 +44,11 @@ public class SettingsActivity extends Activity {
     private TextView updateStatus;
     private FrameLayout rootFrame;
     private TextView statCount;
+    /** 四个板块容器，导航切换时只显示其中一个 */
+    private final LinearLayout[] pages = new LinearLayout[4];
+    private final TextView[] navLabels = new TextView[4];
+    private final TextView[] navIcons = new TextView[4];
+    private int curPage = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,10 +79,22 @@ public class SettingsActivity extends Activity {
 
         header(root);
         heroCard(root);
-        statCards(root);
-        infoCard(root);
 
-        card(root, "防撤回", () -> {
+        // 四个板块容器
+        for (int i = 0; i < 4; i++) {
+            pages[i] = new LinearLayout(this);
+            pages[i].setOrientation(LinearLayout.VERTICAL);
+            root.addView(pages[i], new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            pages[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
+        }
+        LinearLayout root0 = pages[0], root1 = pages[1], root2 = pages[2], root3 = pages[3];
+        statCards(root0);
+        infoCard(root0);
+
+        // ═══ 板块一：本小姐的地盘（核心增强）═══
+        sectionTitle(root0, "本小姐的地盘", "核心功能，装了就用");
+        card(root0, "防撤回", () -> {
             toggle(Config.ANTI_RECALL, "开启防撤回", "对方撤回的消息仍留在本地");
             divider();
             toggle(Config.ANTI_REVOKE_GROUP, "群聊防撤回", "群消息撤回同样拦截");
@@ -87,13 +104,31 @@ public class SettingsActivity extends Activity {
             toggle(Config.ANTI_REVOKE_SELF, "禁止自己撤回", "你撤回时不再真正删除");
         });
 
-        card(root, "扫码与登录", () -> {
+        card(root0, "扫码与登录", () -> {
             toggle(Config.SCAN_UNLOCK, "解除扫码限制", "放开设备校验、登录上限与 root 检测");
             divider();
             toggle(Config.HIDE_ONLINE, "隐藏在线状态", "不让对方看到你在线");
         });
 
-        card(root, "液体玻璃 · 动漫", () -> {
+        card(root0, "消息与文件", () -> {
+            toggle(Config.UNLIMIT_FILE, "解除文件大小限制", "可发送超过 100MB 的文件");
+            divider();
+            toggle(Config.UNLIMIT_VIDEO, "解除视频时长限制", "朋友圈视频不限 30 秒");
+            divider();
+            toggle(Config.NO_TYPING_TIP, "关闭输入提示音", "打字不再有提示");
+            divider();
+            toggle(Config.ANTI_SHAKE, "关闭震动反馈", "全局去掉震动");
+        });
+
+        card(root0, "虚拟定位", () -> {
+            toggle(Config.FAKE_LOCATION, "启用虚拟定位", "需要微信已有定位权限");
+            divider();
+            field(Config.LOCATION_VALUE, "坐标", "纬度,经度  例 39.9042,116.4074");
+        });
+
+        // ═══ 板块二：调教设置（外观与体验）═══
+        sectionTitle(root1, "调教设置", "外观、性能与隐私");
+        card(root1, "液体玻璃 · 动漫", () -> {
             toggle(Config.GLASS_UI, "启用玻璃主题", "全局界面换成液体玻璃");
             divider();
             toggle(Config.GLASS_ANIME, "动漫高光", "四段渐变 + 高光过渡");
@@ -105,7 +140,7 @@ public class SettingsActivity extends Activity {
             field(Config.GLASS_BLUR, "模糊强度", "10 - 30，Android 12 以下自动降级");
         });
 
-        card(root, "隐私增强", () -> {
+        card(root1, "隐私增强", () -> {
             toggle(Config.HIDE_TYPING, "隐藏正在输入", "对方看不到你在打字");
             divider();
             toggle(Config.HIDE_READ, "隐藏已读", "不回传已读状态");
@@ -119,17 +154,7 @@ public class SettingsActivity extends Activity {
             toggle(Config.ANTI_ALERT, "防拍一拍", "对方拍你时不震动");
         });
 
-        card(root, "消息与文件", () -> {
-            toggle(Config.UNLIMIT_FILE, "解除文件大小限制", "可发送超过 100MB 的文件");
-            divider();
-            toggle(Config.UNLIMIT_VIDEO, "解除视频时长限制", "朋友圈视频不限 30 秒");
-            divider();
-            toggle(Config.NO_TYPING_TIP, "关闭输入提示音", "打字不再有提示");
-            divider();
-            toggle(Config.ANTI_SHAKE, "关闭震动反馈", "全局去掉震动");
-        });
-
-        card(root, "性能与外观", () -> {
+        card(root1, "性能与外观", () -> {
             toggle(Config.NO_AUTO_UPDATE, "屏蔽自动更新", "不自动下载微信新版本");
             divider();
             toggle(Config.CLEAN_ENTRY, "精简菜单", "去掉长按菜单里的冗余项");
@@ -141,13 +166,9 @@ public class SettingsActivity extends Activity {
             field(Config.ANIM_SPEED, "动画速度", "0.5 - 2.0，默认 1.0");
         });
 
-        card(root, "虚拟定位", () -> {
-            toggle(Config.FAKE_LOCATION, "启用虚拟定位", "需要微信已有定位权限");
-            divider();
-            field(Config.LOCATION_VALUE, "坐标", "纬度,经度  例 39.9042,116.4074");
-        });
-
-        card(root, "更新", () -> {
+        // ═══ 板块三：更多 ═══
+        sectionTitle(root2, "更多", "更新与进阶");
+        card(root2, "更新", () -> {
             toggle(Config.UPDATE_AUTO, "自动检查更新", "每 24 小时检查一次");
             divider();
             updateRow();
@@ -155,7 +176,7 @@ public class SettingsActivity extends Activity {
             field(Config.UPDATE_URL, "更新源", "version.json 地址");
         });
 
-        developerCard(root);
+        developerCard(root3);
 
         scroll.addView(root);
         rootFrame.addView(scroll, new FrameLayout.LayoutParams(
@@ -419,10 +440,10 @@ public class SettingsActivity extends Activity {
         nav.setBackground(drawable("nav_bar"));
         nav.setPadding(dp(8), dp(10), dp(8), dp(10));
 
-        nav.addView(navItem("⌂", "本小姐的地盘", true, v -> scrollToTop()));
-        nav.addView(navItem("⚙", "调教设置", false, v -> showSettingsDialog()));
-        nav.addView(navItem("◈", "权限乞丐", false, v -> showPermissionInfo()));
-        nav.addView(navItem("✦", "塞模块的地方", false, v -> showModuleInfo()));
+        nav.addView(navItem("⌂", "本小姐的地盘", v -> switchPage(0)));
+        nav.addView(navItem("⚙", "调教设置", v -> switchPage(1)));
+        nav.addView(navItem("◈", "权限乞丐", v -> showPermissionInfo()));
+        nav.addView(navItem("✦", "设置", v -> showSettingsDialog()));
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -431,7 +452,31 @@ public class SettingsActivity extends Activity {
         rootFrame.addView(nav, lp);
     }
 
-    private View navItem(String icon, String label, boolean active, View.OnClickListener click) {
+    /** 切换板块。 */
+    private void switchPage(int idx) {
+        curPage = idx;
+        for (int i = 0; i < 4; i++) {
+            if (pages[i] != null) {
+                pages[i].setVisibility(i == idx ? View.VISIBLE : View.GONE);
+            }
+        }
+        refreshNav();
+        scrollToTop();
+    }
+
+    /** 刷新导航选中态。 */
+    private void refreshNav() {
+        for (int i = 0; i < 4; i++) {
+            boolean on = (i == curPage);
+            if (navIcons[i] != null) navIcons[i].setTextColor(on ? ACCENT : INK_DIM);
+            if (navLabels[i] != null) navLabels[i].setTextColor(on ? ACCENT : INK_DIM);
+        }
+    }
+
+    private int navIndex = 0;
+
+    private View navItem(String icon, String label, View.OnClickListener click) {
+        final int myIdx = navIndex++;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
@@ -440,15 +485,17 @@ public class SettingsActivity extends Activity {
         TextView i = new TextView(this);
         i.setText(icon);
         i.setTextSize(18);
-        i.setTextColor(active ? ACCENT : INK_DIM);
+        i.setTextColor(myIdx == 0 ? ACCENT : INK_DIM);
         i.setGravity(Gravity.CENTER);
         box.addView(i);
+        if (myIdx < 4) navIcons[myIdx] = i;
 
         TextView l = new TextView(this);
         l.setText(label);
         l.setTextSize(9);
-        l.setTextColor(active ? ACCENT : INK_DIM);
+        l.setTextColor(myIdx == 0 ? ACCENT : INK_DIM);
         l.setGravity(Gravity.CENTER);
+        if (myIdx < 4) navLabels[myIdx] = l;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(3);
@@ -464,18 +511,147 @@ public class SettingsActivity extends Activity {
 
     private ScrollView mainScroll;
 
+    /** 板块标题。 */
+    private void sectionTitle(LinearLayout root, String title, String desc) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(18);
+        lp.bottomMargin = dp(6);
+        lp.leftMargin = dp(6);
+        root.addView(box, lp);
+
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(17);
+        t.setTextColor(INK);
+        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        box.addView(t);
+
+        TextView d = new TextView(this);
+        d.setText(desc);
+        d.setTextSize(11);
+        d.setTextColor(INK_DIM);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dlp.topMargin = dp(3);
+        box.addView(d, dlp);
+    }
+
     private void scrollToTop() {
         if (mainScroll != null) mainScroll.smoothScrollTo(0, 0);
     }
 
     /** 调教设置：快捷跳到各项设置。 */
+    /** 设置：作者信息、仓库入口与模块状态。 */
     private void showSettingsDialog() {
-        String[] items = {"防撤回", "液体玻璃", "隐私增强", "消息与文件", "性能与外观", "更新"};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), dp(18), dp(22), dp(10));
+
+        // 作者
+        box.addView(dialogLabel("创作者"));
+        box.addView(dialogValue("幻璃 · PhantomGlass", INK, 16));
+        box.addView(dialogRow("作者 QQ", Config.AUTHOR_QQ, v -> copy("QQ", Config.AUTHOR_QQ)));
+        box.addView(dialogRow("项目仓库", "kyan201314-blip/kyan",
+                v -> openUrl(Config.REPO_URL)));
+        box.addView(dialogRow("模块发布", "Xposed-Modules-Repo",
+                v -> openUrl(Config.RELEASE_URL)));
+
+        // 模块状态
+        box.addView(dialogLabel("模块信息"));
+        box.addView(dialogRow("模块名", Config.MODULE_NAME, null));
+        box.addView(dialogRow("包名", getPackageName(), v -> copy("包名", getPackageName())));
+        box.addView(dialogRow("版本", "v" + Config.VERSION + " (" + Config.VERSION_CODE + ")", null));
+        box.addView(dialogRow("目标应用", "com.tencent.mm", null));
+        box.addView(dialogRow("适配微信", "8.0.70 - 8.0.85", null));
+        box.addView(dialogRow("最低系统", "Android 8.0", null));
+        box.addView(dialogRow("模块类型", "LSPosed / Xposed (API 82)", null));
+
+        // 使用说明
+        box.addView(dialogLabel("使用说明"));
+        TextView tip = new TextView(this);
+        tip.setText("在 LSPosed 中启用本模块，作用域只勾选微信，"
+                + "然后强行停止微信重新打开即可生效。\n\n"
+                + "作用域请勿勾选系统框架，否则可能导致无法开机。");
+        tip.setTextSize(12);
+        tip.setTextColor(INK_SOFT);
+        tip.setLineSpacing(dp(4), 1f);
+        box.addView(tip, wrapParams(6));
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+
         new AlertDialog.Builder(this)
-                .setTitle("调教设置")
-                .setItems(items, (d, i) -> toast("往下滑到「" + items[i] + "」"))
-                .setNegativeButton("关闭", null)
+                .setTitle("设置")
+                .setView(sv)
+                .setPositiveButton("关闭", null)
                 .show();
+    }
+
+    private TextView dialogLabel(String t) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(11);
+        v.setTextColor(PINK);
+        v.setLetterSpacing(0.1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(16);
+        lp.bottomMargin = dp(4);
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    private TextView dialogValue(String t, int color, int size) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(size);
+        v.setTextColor(color);
+        v.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        return v;
+    }
+
+    private View dialogRow(String label, String value, View.OnClickListener click) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(9), 0, dp(9));
+
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextSize(13);
+        l.setTextColor(INK_SOFT);
+        row.addView(l);
+
+        row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView v = new TextView(this);
+        v.setText(value);
+        v.setTextSize(13);
+        v.setTextColor(click != null ? ACCENT : INK);
+        row.addView(v);
+
+        if (click != null) row.setOnClickListener(click);
+        return row;
+    }
+
+    private void copy(String what, String text) {
+        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText(what, text));
+            toast("已复制" + what + "：" + text);
+        }
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(url)));
+        } catch (Throwable t) {
+            copy("链接", url);
+        }
     }
 
     /** 权限乞丐：显示当前授予的权限状态。 */
@@ -784,18 +960,20 @@ public class SettingsActivity extends Activity {
         card.addView(author, alp);
 
         TextView contact = new TextView(this);
-        contact.setText(Config.CONTACT);
+        contact.setText("QQ " + Config.AUTHOR_QQ);
         contact.setTextSize(14);
         contact.setTextColor(ACCENT);
         contact.setPadding(0, dp(10), 0, 0);
-        contact.setOnClickListener(v -> {
-            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText(Config.CONTACT, Config.CONTACT));
-                toast("已复制 " + Config.CONTACT);
-            }
-        });
+        contact.setOnClickListener(v -> copy("QQ", Config.AUTHOR_QQ));
         card.addView(contact);
+
+        TextView repo = new TextView(this);
+        repo.setText("项目仓库 →");
+        repo.setTextSize(13);
+        repo.setTextColor(PINK);
+        repo.setPadding(0, dp(8), 0, 0);
+        repo.setOnClickListener(v -> openUrl(Config.REPO_URL));
+        card.addView(repo);
 
         TextView btn = new TextView(this);
         btn.setText("保存并生效");
@@ -865,6 +1043,13 @@ public class SettingsActivity extends Activity {
 
     private void toast(String m) {
         android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private LinearLayout.LayoutParams wrapParams(int topMargin) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(topMargin);
+        return lp;
     }
 
     private int dp(int v) {

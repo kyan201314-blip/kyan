@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.2.1",
-  "changelog": "1.2.1 更新\n\n· 包名改为 io.github.kyan201314_blip.phantomglass，符合 LSPosed 仓库规范\n· 修复 Android 11+ 安装失败（resources.arsc 未压缩对齐）\n· 修复帧率、统计刷新与导航无响应问题\n· 新增 LSPosed 标准元数据，模块页可正确显示",
-  "apkUrl": "https://github.com/kyan201314-blip/kyan/raw/main/%E5%B9%BB%E7%92%83-1.3.0.apk",
+  "versionCode": 5,
+  "versionName": "1.3.0",
+  "changelog": "1.3.0 更新\n\n· 新增启动提示页：本模块为公益模块，确认前需等待 5 秒\n· 设置界面重新整理为四大板块，更好找\n· 底部导航改为 本小姐的地盘 / 调教设置 / 权限乞丐 / 设置\n· 设置中新增创作者 QQ 2415163401 与项目仓库入口\n· 扩展微信版本兼容范围 8.0.70 - 8.0.85\n· 去除机型相关硬编码，适配更多设备\n· 修复钩子异常可能导致微信启动失败的问题\n· 优化钩子扫描逻辑，减少启动耗时",
+  "apkUrl": "https://github.com/Xposed-Modules-Repo/io.github.kyan201314_blip.phantomglass/releases/download/5-1.3.0/%E5%B9%BB%E7%92%83-1.3.0.apk",
   "force": false
 }

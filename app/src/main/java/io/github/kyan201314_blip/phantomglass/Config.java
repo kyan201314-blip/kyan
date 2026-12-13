@@ -18,10 +18,17 @@ public final class Config {
     /** 模块信息 */
     public static final String MODULE_NAME = "幻璃";
     public static final String MODULE_NAME_EN = "PhantomGlass";
-    public static final String VERSION = "1.2.1";
-    public static final int VERSION_CODE = 4;
+    public static final String VERSION = "1.3.0";
+    public static final int VERSION_CODE = 5;
     public static final String AUTHOR = "baopyi";
-    public static final String CONTACT = "@baopyi";
+    public static final String CONTACT = "QQ 2415163401";
+    /** 作者 QQ */
+    public static final String AUTHOR_QQ = "2415163401";
+    /** 项目仓库 */
+    public static final String REPO_URL = "https://github.com/kyan201314-blip/kyan";
+    /** 模块发布页 */
+    public static final String RELEASE_URL =
+            "https://github.com/Xposed-Modules-Repo/io.github.kyan201314_blip.phantomglass";
 
     /** 更新源：版本清单地址（可改成你自己的） */
     public static final String DEFAULT_UPDATE_URL =
@@ -63,6 +70,7 @@ public final class Config {
     /** 更新相关 */
     public static final String UPDATE_AUTO      = "update_auto";      // 自动检查
     public static final String UPDATE_URL       = "update_url";       // 自定义更新源
+    public static final String SPLASH_ACK       = "splash_ack";       // 启动提示已确认
     public static final String UPDATE_LAST_TS   = "update_last_ts";   // 上次检查时间
     public static final String UPDATE_SKIP_VER  = "update_skip_ver";  // 忽略的版本
 
@@ -102,6 +110,7 @@ public final class Config {
         DEFAULTS.put(UPDATE_URL, DEFAULT_UPDATE_URL);
         DEFAULTS.put(UPDATE_LAST_TS, "0");
         DEFAULTS.put(UPDATE_SKIP_VER, "");
+        DEFAULTS.put(SPLASH_ACK, Boolean.FALSE);
     }
 
     private static volatile XSharedPreferences prefs;
