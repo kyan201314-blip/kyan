@@ -41,4 +41,5 @@ javac → jar → d8 --min-api 26 → aapt package → apksigner
 
 baopyi / [@baopyi](https://github.com/baopyi)
 
-下载sha256:038613e7bd89f1b13bb2d82c36893b320995f7d239ebd3bde815729bd5ef9160
+下载 https://github.com/Xposed-Modules-Repo/io.github.kyan201314_blip.phantomglass/releases/download/4-1.2.1/-1.3.0.apk
+
